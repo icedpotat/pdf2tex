@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+# conversion output and input documents (often copyrighted)
+out/
+*.pdf
+# LaTeX build artefacts
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+.DS_Store

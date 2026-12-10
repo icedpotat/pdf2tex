@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pdf2tex"
+version = "0.1.0"
+description = "Convert math-heavy PDFs (lecture notes, scripts, papers) into compilable LaTeX."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+marker = ["marker-pdf>=1.0"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+pdf2tex = "pdf2tex.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pdf2tex"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
