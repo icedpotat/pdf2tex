@@ -70,7 +70,9 @@ def main(argv: list[str] | None = None) -> int:
         markdown, images = args.pdf.read_text(encoding="utf-8"), {}
     else:
         from .backends import BACKENDS
-        print(f"→ OCR with {args.backend} ({args.quality}); the first run downloads models (~3 GB)…", file=sys.stderr)
+        cached = Path.home().joinpath(".cache", "huggingface", "hub", "models--datalab-to--surya-ocr-2.5-gguf").exists()
+        note = "" if cached else " (first run: downloading OCR models, ~3 GB)"
+        print(f"→ OCR with {args.backend} ({args.quality}){note}…", file=sys.stderr)
         markdown, images = BACKENDS[args.backend](args.pdf, parse_pages(args.pages), args.quality)
     (out / "raw.md").write_text(markdown, encoding="utf-8")
     for fname, img in images.items():
