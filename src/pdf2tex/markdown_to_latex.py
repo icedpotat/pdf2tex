@@ -48,6 +48,8 @@ class Conversion:
     pages: list[int] = field(default_factory=list)
     image_sizes: dict[str, tuple[int, int]] = field(default_factory=dict)  # pixel size per figure
     image_dpi: int = 192                                                    # Marker's crop resolution
+    check_images: bool = False          # if True, figures not in image_sizes are left out
+    missing_images: list[str] = field(default_factory=list)
 
 
 _EQ_NUMBER = re.compile(r"(?:\\q?quad|\\,|\\;|\s)*\(\s*([A-Z]?\s*\d+(?:\s*\.\s*\d+)*\s*[a-z]?)\s*\)\s*$")
@@ -165,6 +167,9 @@ class _Inline:
 
 
 def figure(src: str, alt: str, conv: Conversion) -> str:
+    if conv.check_images and src not in conv.image_sizes:
+        conv.missing_images.append(src)
+        return f"% [pdf2tex] figure {src} is missing (empty or unreadable crop)"
     conv.images.append(src)
     cap = f"\n  \\caption*{{{escape_text(alt)}}}" if alt and alt.strip() and not alt.startswith("_page_") else ""
     size = conv.image_sizes.get(src)
@@ -205,8 +210,8 @@ def _split_row(row: str) -> list[str]:
 
 
 def convert(markdown: str, image_sizes: dict[str, tuple[int, int]] | None = None,
-            image_dpi: int = 192) -> Conversion:
-    conv = Conversion(body="", image_sizes=image_sizes or {}, image_dpi=image_dpi)
+            image_dpi: int = 192, check_images: bool = False) -> Conversion:
+    conv = Conversion(body="", image_sizes=image_sizes or {}, image_dpi=image_dpi, check_images=check_images)
     lines = markdown.replace("\r\n", "\n").split("\n")
     out: list[str] = []
     page: int | None = None

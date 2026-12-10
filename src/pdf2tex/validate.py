@@ -77,7 +77,8 @@ def check_text(conv: Conversion, min_chars_per_page: int = 200) -> list[Issue]:
             if len(plain) < min_chars_per_page and "includegraphics" not in text:
                 issues.append(Issue(page, "sparse-page", f"only {len(plain)} chars extracted", plain[:60]))
     # repeated lines (classic hallucination loop)
-    lines = [l.strip() for l in conv.body.splitlines() if len(l.strip()) > 40]
+    lines = [l.strip() for l in conv.body.splitlines()
+             if len(l.strip()) > 40 and not l.strip().startswith(("\\medskip", "\\begin", "\\end", "%"))]
     for line, cnt in Counter(lines).items():
         if cnt >= 4:
             issues.append(Issue(None, "repeated-line", f"appears {cnt}×", line))
@@ -86,6 +87,9 @@ def check_text(conv: Conversion, min_chars_per_page: int = 200) -> list[Issue]:
 
 def validate(conv: Conversion) -> list[Issue]:
     issues = [iss for span in conv.math for iss in check_math(span)]
+    for src in conv.missing_images:
+        m = re.match(r"_page_(\d+)_", src)
+        issues.append(Issue(int(m.group(1)) + 1 if m else None, "missing-figure", "crop was empty or unreadable", src))
     return issues + check_text(conv)
 
 

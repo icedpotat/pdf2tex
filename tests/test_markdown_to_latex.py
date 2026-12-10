@@ -102,3 +102,12 @@ def test_repair_braces():
 def test_space_before_punctuation_after_math_removed():
     out = body("length  $l > 0$ , the time ( $t_0$ ), done")
     assert "length $l > 0$, the time ($t_0$), done" in out
+
+
+def test_missing_figure_left_out_and_reported():
+    conv = convert("![](_page_3_Figure_1.jpeg)\n\n![](_page_4_Figure_2.jpeg)",
+                   {"_page_3_Figure_1.jpeg": (192, 96)}, check_images=True)
+    assert conv.body.count(r"\includegraphics") == 1
+    assert "width=\\dimexpr1.00in" in conv.body
+    issues = [i for i in validate(conv) if i.kind == "missing-figure"]
+    assert issues and issues[0].page == 5
